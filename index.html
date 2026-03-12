@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Our Wishlist 💕</title>
+
+<style>
+
+body{
+font-family: 'Segoe UI', sans-serif;
+background: linear-gradient(135deg,#ff9ecb,#ffd6e7);
+margin:0;
+padding:40px;
+text-align:center;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+background:white;
+padding:30px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.15);
+}
+
+h1{
+color:#ff3d8f;
+margin-bottom:10px;
+}
+
+.subtitle{
+color:#777;
+margin-bottom:30px;
+}
+
+input{
+padding:12px;
+width:60%;
+border-radius:10px;
+border:1px solid #ddd;
+font-size:15px;
+}
+
+button{
+padding:12px 18px;
+border:none;
+border-radius:10px;
+background:#ff4d9d;
+color:white;
+cursor:pointer;
+font-weight:bold;
+margin-left:6px;
+}
+
+button:hover{
+background:#ff2f89;
+}
+
+ul{
+list-style:none;
+padding:0;
+}
+
+li{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#fff0f6;
+padding:14px;
+margin:10px 0;
+border-radius:12px;
+}
+
+.gifted{
+text-decoration:line-through;
+opacity:0.6;
+}
+
+.badge{
+background:#ff4d9d;
+color:white;
+padding:4px 8px;
+border-radius:8px;
+font-size:12px;
+margin-left:6px;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>💖 Our Gift Wishlist</h1>
+<p class="subtitle">Add things you want and mark them when gifted 🎁</p>
+
+<input id="itemInput" placeholder="Something you want..." />
+<button onclick="addItem()">Add</button>
+
+<h2>Wishlist</h2>
+<ul id="wishlist"></ul>
+
+<h2>Gifted 🎁</h2>
+<ul id="gifted"></ul>
+
+</div>
+
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+getFirestore,
+collection,
+addDoc,
+onSnapshot,
+deleteDoc,
+doc,
+updateDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "PASTE_YOURS",
+authDomain: "PASTE_YOURS",
+projectId: "PASTE_YOURS",
+storageBucket: "PASTE_YOURS",
+messagingSenderId: "PASTE_YOURS",
+appId: "PASTE_YOURS"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const listRef = collection(db,"wishlist");
+
+const wishUI=document.getElementById("wishlist");
+const giftUI=document.getElementById("gifted");
+
+window.addItem = async function(){
+
+const input=document.getElementById("itemInput");
+const text=input.value.trim();
+
+if(!text) return;
+
+await addDoc(listRef,{
+name:text,
+gifted:false
+});
+
+input.value="";
+}
+
+window.markGifted = async function(id){
+
+const ref=doc(db,"wishlist",id);
+
+await updateDoc(ref,{
+gifted:true
+});
+
+}
+
+window.removeItem = async function(id){
+
+await deleteDoc(doc(db,"wishlist",id));
+
+}
+
+onSnapshot(listRef,(snapshot)=>{
+
+wishUI.innerHTML="";
+giftUI.innerHTML="";
+
+snapshot.forEach((docu)=>{
+
+const data=docu.data();
+const id=docu.id;
+
+const li=document.createElement("li");
+
+li.innerHTML=`
+<span class="${data.gifted?'gifted':''}">
+${data.name}
+</span>
+
+<div>
+${
+!data.gifted
+? `<button onclick="markGifted('${id}')">Gifted</button>`
+: `<span class="badge">Done</span>`
+}
+
+<button onclick="removeItem('${id}')">X</button>
+</div>
+`;
+
+if(data.gifted){
+giftUI.appendChild(li);
+}else{
+wishUI.appendChild(li);
+}
+
+});
+
+});
+
+</script>
+
+</body>
+</html>
